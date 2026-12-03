@@ -1,0 +1,38 @@
+import type { Id } from '../types';
+
+export type Action =
+  // category
+  | {
+      type: 'category/add';
+      payload: { id: Id; name: string; color: string; now: number };
+    }
+  | {
+      type: 'category/update';
+      payload: { id: Id; name?: string; color?: string; now: number };
+    }
+  | { type: 'category/delete'; payload: { id: Id } }
+  //note
+  | {
+      type: 'note/add';
+      payload: { id: Id; categoryId: Id; title: string; now: number };
+    }
+  | {
+      type: 'note/update';
+      payload: {
+        id: Id;
+        title?: string;
+        thumbnailUrl?: string | null;
+        now: number;
+      };
+    }
+  | { type: 'note/delete'; payload: { id: Id } }
+  //section
+  | {
+      type: 'section/add';
+      payload: { id: Id; noteId: Id; content: string; now: number };
+    }
+  | {
+      type: 'section/update';
+      payload: { id: Id; content: string; now: number };
+    }
+  | { type: 'section/delete'; payload: { id: Id } };
