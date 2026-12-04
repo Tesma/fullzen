@@ -1,0 +1,274 @@
+import { describe, it, expect } from 'vitest';
+import { reducer, initialData } from './reducer';
+import type { AppData } from '../types';
+
+const baseState: AppData = {
+  categories: {
+    c1: {
+      id: 'c1',
+      name: 'Work',
+      color: '#111111',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    c2: {
+      id: 'c2',
+      name: 'Home',
+      color: '#ffffff',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  },
+  notes: {
+    n1: {
+      id: 'n1',
+      categoryId: 'c1',
+      title: 'Plan',
+      thumbnailUrl: 'https://example.com/a.png',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    n2: {
+      id: 'n2',
+      categoryId: 'c2',
+      title: 'Groceries',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  },
+  sections: {
+    s1: { id: 's1', noteId: 'n1', content: 'A', createdAt: 1, updatedAt: 1 },
+    s2: { id: 's2', noteId: 'n2', content: 'B', createdAt: 1, updatedAt: 1 },
+  },
+};
+
+//#region Add
+
+describe('reducer: category/add', () => {
+  it('adds a category to the state', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'category/add',
+      payload: { id: 'c1', name: 'Test', color: '#6366f1', now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(initialData, action);
+
+    // Assert: check the outcome
+    expect(result.categories['c1']).toEqual({
+      id: 'c1',
+      name: 'Test',
+      color: '#6366f1',
+      createdAt: 1000,
+      updatedAt: 1000,
+    });
+  });
+});
+
+describe('reducer: note/add', () => {
+  it('adds a note to the state', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/add',
+      payload: {
+        id: 'n3',
+        categoryId: 'c1',
+        title: 'Test',
+        thumbnailUrl: undefined,
+        now: 1000,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(initialData, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n3']).toEqual({
+      id: 'n3',
+      categoryId: 'c1',
+      title: 'Test',
+      createdAt: 1000,
+      updatedAt: 1000,
+    });
+  });
+});
+
+//#endregion
+
+//#region Updates
+
+describe('reducer: category/update', () => {
+  it('updates a category', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'category/update',
+      payload: { id: 'c1', name: 'Test', now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.categories['c1']).toEqual({
+      id: 'c1',
+      name: 'Test',
+      color: '#111111',
+      createdAt: 1,
+      updatedAt: 1000,
+    });
+  });
+
+  it('returns the same state when the id does not exist', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'category/update',
+      payload: { id: 'does-not-exist', name: 'Test', now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toBe(baseState);
+  });
+});
+
+describe('reducer: note/update', () => {
+  it('returns the same state when the id does not exist', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/update',
+      payload: { id: 'does-not-exist', title: 'Test', now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toBe(baseState);
+  });
+
+  it('keeps the existing thumbnail when none is given', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/update',
+      payload: { id: 'n1', thumbnailUrl: undefined, now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n1']?.thumbnailUrl).toEqual(
+      'https://example.com/a.png',
+    );
+  });
+
+  it('updates a note with valid thumbnailUrl', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/update',
+      payload: {
+        id: 'n1',
+        thumbnailUrl: 'https://example.com/b.png',
+        now: 1000,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n1']?.thumbnailUrl).toEqual(
+      'https://example.com/b.png',
+    );
+  });
+
+  it('updates a note with a null thumbnailUrl', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/update',
+      payload: { id: 'n1', thumbnailUrl: null, now: 1000 },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n1']?.thumbnailUrl).toBeUndefined();
+  });
+});
+
+//#endregion
+
+//#region Deletes
+
+describe('reducer: section/delete', () => {
+  it('deletes a section', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'section/delete',
+      payload: { id: 's1' },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.sections['s1']).toBeUndefined();
+    expect(result.sections['s2']).toBe(baseState.sections['s2']);
+  });
+});
+
+describe('reducer: note/delete', () => {
+  it('deletes a note and its child sections', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/delete',
+      payload: { id: 'n1' },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n1']).toBeUndefined();
+    expect(result.sections['s1']).toBeUndefined(); // child section gone
+    expect(result.notes['n2']).toEqual(baseState.notes['n2']); // other note intact
+    expect(result.sections['s2']).toEqual(baseState.sections['s2']); // other section intact
+  });
+});
+
+describe('reducer: category/delete', () => {
+  it('deletes a category and its child notes and notes sections', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'category/delete',
+      payload: { id: 'c1' },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.categories['c1']).toBeUndefined();
+    expect(result.notes['n1']).toBeUndefined();
+    expect(result.sections['s1']).toBeUndefined();
+    expect(result.categories['c2']).toEqual(baseState.categories['c2']);
+    expect(result.notes['n2']).toEqual(baseState.notes['n2']);
+    expect(result.sections['s2']).toEqual(baseState.sections['s2']);
+  });
+});
+
+//#endregion
+
+describe('immutability test', () => {
+  it('does not mutate the original state', () => {
+    const snapshot = structuredClone(baseState);
+
+    reducer(baseState, { type: 'category/delete', payload: { id: 'c1' } });
+
+    expect(baseState).toEqual(snapshot);
+  });
+});
