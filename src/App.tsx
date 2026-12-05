@@ -1,27 +1,15 @@
-import { useData, useDispatch } from './store/hooks';
+//import { useData, useDispatch } from './store/hooks';
+import { CategoryGrid } from './features/categories/CategoryGrid';
+import { AddCategoryForm } from './features/categories/AddCategoryForm';
 
 export default function App() {
-  const data = useData();
-  const dispatch = useDispatch();
+  //const data = useData();
+  //const dispatch = useDispatch();
 
   return (
-    <div>
-      <button
-        onClick={() =>
-          dispatch({
-            type: 'category/add',
-            payload: {
-              id: crypto.randomUUID(),
-              name: 'Work',
-              color: '#6366f1',
-              now: Date.now(),
-            },
-          })
-        }
-      >
-        Add category
-      </button>
-      <pre>{JSON.stringify(data, null, 2)}</pre>
-    </div>
+    <main>
+      <AddCategoryForm />
+      <CategoryGrid />
+    </main>
   );
 }
