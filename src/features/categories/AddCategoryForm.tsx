@@ -69,17 +69,6 @@ export function AddCategoryForm() {
           </label>
         ))}
       </fieldset>
-      {/*       <select name="category-color" id="category-color">
-        {inputColors.map((inputColor) => (
-          <option
-            key={inputColor}
-            style={{ color: inputColor }}
-            value={inputColor}
-          >
-            {inputColor}
-          </option>
-        ))}
-      </select> */}
       <button type="submit">Add Category</button>
     </form>
   );
