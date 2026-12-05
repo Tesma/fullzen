@@ -1,15 +1,19 @@
 //import { useData, useDispatch } from './store/hooks';
-import { CategoryGrid } from './features/categories/CategoryGrid';
-import { AddCategoryForm } from './features/categories/AddCategoryForm';
+
+import { Dashboard } from './features/categories/Dashboard';
+import { CategoryView } from './features/notes/CategoryView';
+import { useNav } from './navigation/navHooks';
 
 export default function App() {
-  //const data = useData();
-  //const dispatch = useDispatch();
+  const { activeCategoryId } = useNav();
 
   return (
     <main>
-      <AddCategoryForm />
-      <CategoryGrid />
+      {activeCategoryId === null ? (
+        <Dashboard />
+      ) : (
+        <CategoryView categoryId={activeCategoryId} />
+      )}
     </main>
   );
 }
