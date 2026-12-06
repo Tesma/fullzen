@@ -1,0 +1,28 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100px;
+  text-align: left;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+
+.title {
+  font-weight: bold;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--small-title);
+}
+
+.date {
+  margin-top: auto;
+  margin-left: auto;
+}
