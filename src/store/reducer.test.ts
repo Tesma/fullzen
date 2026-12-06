@@ -67,7 +67,7 @@ describe('reducer: category/add', () => {
 });
 
 describe('reducer: note/add', () => {
-  it('adds a note to the state', () => {
+  it('adds a note to the state with a null thumbnail', () => {
     // Arrange: set up the input
     const action = {
       type: 'note/add',
@@ -75,7 +75,7 @@ describe('reducer: note/add', () => {
         id: 'n3',
         categoryId: 'c1',
         title: 'Test',
-        thumbnailUrl: undefined,
+        thumbnailUrl: null,
         now: 1000,
       },
     } as const;
@@ -90,6 +90,34 @@ describe('reducer: note/add', () => {
       title: 'Test',
       createdAt: 1000,
       updatedAt: 1000,
+      thumbnailUrl: undefined,
+    });
+  });
+
+  it('adds a note to the state with a thumbnail', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'note/add',
+      payload: {
+        id: 'n3',
+        categoryId: 'c1',
+        title: 'Test',
+        thumbnailUrl: 'https://example.com/test.png',
+        now: 1000,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(initialData, action);
+
+    // Assert: check the outcome
+    expect(result.notes['n3']).toEqual({
+      id: 'n3',
+      categoryId: 'c1',
+      title: 'Test',
+      createdAt: 1000,
+      updatedAt: 1000,
+      thumbnailUrl: 'https://example.com/test.png',
     });
   });
 });
