@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SyntheticEvent } from 'react';
 import { useDispatch } from '../../store/hooks';
 import styles from './AddCategoryForm.module.css';
 
@@ -14,7 +14,7 @@ const inputColors = [
 export function AddCategoryForm() {
   const dispatch = useDispatch();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
@@ -23,7 +23,7 @@ export function AddCategoryForm() {
     const color = formData.get('category-color');
 
     if (typeof rawName !== 'string' || typeof color !== 'string') return;
-    if (rawName.length < 1) return;
+    if (rawName.trim().length < 1) return;
 
     const name = rawName.trim();
 

@@ -1,6 +1,8 @@
 import { useNavDispatch } from '../../navigation/navHooks';
 import { useData } from '../../store/hooks';
 import type { Id } from '../../types';
+import { AddNoteForm } from './AddNoteForm';
+import { NoteList } from './NoteList';
 
 interface CategoryViewProps {
   categoryId: Id;
@@ -29,9 +31,10 @@ export function CategoryView({ categoryId }: CategoryViewProps) {
 
   return (
     <>
-      <title>{category.name}</title>
-      <h1>{category.name}</h1>
       {backButton}
+      <h1>{category.name}</h1>
+      <AddNoteForm categoryId={categoryId} />
+      <NoteList categoryId={categoryId} />
     </>
   );
 }
