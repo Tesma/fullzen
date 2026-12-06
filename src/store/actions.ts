@@ -14,7 +14,13 @@ export type Action =
   //note
   | {
       type: 'note/add';
-      payload: { id: Id; categoryId: Id; title: string; now: number };
+      payload: {
+        id: Id;
+        categoryId: Id;
+        title: string;
+        thumbnailUrl?: string | null;
+        now: number;
+      };
     }
   | {
       type: 'note/update';

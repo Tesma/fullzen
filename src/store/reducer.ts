@@ -84,7 +84,7 @@ export function reducer(state: AppData, action: Action): AppData {
 
     // Notes
     case 'note/add': {
-      const { id, categoryId, title, now } = action.payload;
+      const { id, categoryId, title, thumbnailUrl, now } = action.payload;
       return {
         ...state,
         notes: {
@@ -93,6 +93,7 @@ export function reducer(state: AppData, action: Action): AppData {
             id,
             categoryId,
             title,
+            thumbnailUrl: thumbnailUrl ?? undefined,
             createdAt: now,
             updatedAt: now,
           },
