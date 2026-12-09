@@ -4,7 +4,8 @@
   --color-text: #1f2328;
   --color-muted: #656d76;
   --color-border: #d8dee4;
-  --color-accent: #6366f1;
+  --color-accent: #3a32cd;
+  --color-wrong: #cd3a32;
 
   --radius: 16px;
   --space-1: 4px;
@@ -13,6 +14,8 @@
   --space-4: 24px;
 
   --small-title: 1.5rem;
+
+  --button-size: 2rem;
 }
 
 *,
