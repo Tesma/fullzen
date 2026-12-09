@@ -14,13 +14,11 @@ export function SectionList({ noteId }: { noteId: Id }) {
 
   return (
     <>
-      <span>
-        <ButtonIcon
-          icon={copyIcon}
-          ariaLabel="copies all the note sections"
-          onClick={() => copyText(buildNoteText(noteSections))}
-        />
-      </span>
+      <ButtonIcon
+        icon={copyIcon}
+        ariaLabel="copies all the note sections"
+        onClick={() => copyText(buildNoteText(noteSections))}
+      />
       <ul className={style.list}>
         {noteSections.map((section) => (
           <li key={section.id}>
