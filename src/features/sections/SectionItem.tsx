@@ -11,6 +11,7 @@ import editIcon from '../../assets/icons/edit.svg?react';
 import deleteIcon from '../../assets/icons/delete.svg?react';
 import applyIcon from '../../assets/icons/apply.svg?react';
 import closeIcon from '../../assets/icons/close.svg?react';
+import useToast from '../../components/toast/useToast';
 
 interface SectionProps {
   section: Section;
@@ -21,14 +22,23 @@ export function SectionItem({ section, onDelete }: SectionProps) {
   const [editing, setEditing] = useState(false);
   const [currentContent, setContent] = useState(section.content);
   const dispatch = useDispatch();
+  const { addToast, removeToast } = useToast();
 
   const baseButtons = (
     <>
       <ButtonIcon
         icon={copyIcon}
         ariaLabel="Copy section content"
-        onClick={() => {
-          copyText(section.content);
+        onClick={async () => {
+          const waitToast = addToast('Copying text...', 'info');
+          const copied = await copyText(section.content);
+          if (copied) {
+            removeToast(waitToast);
+            addToast('Section text copied!', 'success', 3000);
+            return;
+          }
+
+          addToast('Unable to copy section text', 'error');
         }}
       />
       <ButtonIcon
