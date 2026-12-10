@@ -279,6 +279,44 @@ describe('section/restore', () => {
     expect(resultDelete.sections['s1']).toBeUndefined();
     expect(resultRestore.sections['s1']).toEqual(baseState.sections['s1']);
   });
+
+  it('tries to restore an already existing section', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'section/restore',
+      payload: {
+        section: baseState.sections['s1'],
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    expect(result).toEqual(baseState);
+  });
+
+  it('tries to restore a section with a non existing noteId', () => {
+    // Arrange: set up the input
+    const section = {
+      id: 's4',
+      noteId: 'n3',
+      content: 'Test',
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    const action = {
+      type: 'section/restore',
+      payload: {
+        section,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    expect(result).toEqual(baseState);
+  });
 });
 
 //#endregion

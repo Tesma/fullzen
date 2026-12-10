@@ -195,7 +195,7 @@ export function reducer(state: AppData, action: Action): AppData {
 
     case 'section/restore': {
       const { section } = action.payload;
-      if (!state.sections[section.id] || state.notes[section.noteId]) {
+      if (!state.sections[section.id] && state.notes[section.noteId]) {
         return {
           ...state,
           sections: {

@@ -20,7 +20,7 @@ export function SectionList({ noteId }: { noteId: Id }) {
     <>
       <ButtonIcon
         icon={copyIcon}
-        ariaLabel="copies all the note sections"
+        ariaLabel="Copies all the note sections"
         onClick={async () => {
           const content = buildNoteText(noteSections).trim();
           if (content.length < 1) {
