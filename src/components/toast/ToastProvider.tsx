@@ -5,6 +5,8 @@ import type { ToastData, ToastType } from './ToastType';
 
 import Toast from './Toast';
 
+import style from './ToastProvider.module.css';
+
 interface ToastProviderProps {
   children: React.ReactNode;
 }
@@ -12,14 +14,15 @@ interface ToastProviderProps {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
-  function addToast(message: string, type: ToastType) {
+  function addToast(message: string, type: ToastType, time?: number) {
     const id = Date.now() + Math.random();
 
     setToasts((prev) => [...prev, { id, message, type }]);
 
+    if (!time) time = 6000;
     setTimeout(() => {
       removeToast(id);
-    }, 3000);
+    }, time);
   }
 
   function removeToast(id: number) {
@@ -30,7 +33,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
     <ToastContext.Provider value={{ addToast, removeToast }}>
       {children}
 
-      <div className="toast-container">
+      <div className={style.toastContainer}>
         {toasts.map((toast) => (
           <Toast key={toast.id} toast={toast} onClose={removeToast} />
         ))}
