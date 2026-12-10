@@ -14,7 +14,7 @@ interface ToastProviderProps {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
-  function addToast(message: string, type: ToastType, time?: number) {
+  function addToast(message: string, type: ToastType, time?: number): number {
     const id = Date.now() + Math.random();
 
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -23,10 +23,14 @@ export function ToastProvider({ children }: ToastProviderProps) {
     setTimeout(() => {
       removeToast(id);
     }, time);
+
+    return id;
   }
 
   function removeToast(id: number) {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    if (id) {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }
   }
 
   return (
