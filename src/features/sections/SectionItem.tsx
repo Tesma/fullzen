@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Section } from '../../types';
+import type { Id, Section } from '../../types';
 import { formatter } from '../../lib/date';
 import style from './SectionItem.module.css';
 import { ButtonIcon } from '../../components/ButtonIcon/ButtonIcon';
@@ -12,7 +12,12 @@ import deleteIcon from '../../assets/icons/delete.svg?react';
 import applyIcon from '../../assets/icons/apply.svg?react';
 import closeIcon from '../../assets/icons/close.svg?react';
 
-export function SectionItem({ section }: { section: Section }) {
+interface SectionProps {
+  section: Section;
+  onDelete: (id: Id) => void;
+}
+
+export function SectionItem({ section, onDelete }: SectionProps) {
   const [editing, setEditing] = useState(false);
   const [currentContent, setContent] = useState(section.content);
   const dispatch = useDispatch();
@@ -38,14 +43,7 @@ export function SectionItem({ section }: { section: Section }) {
         icon={deleteIcon}
         ariaLabel="Delete section"
         isBad={true}
-        onClick={() => {
-          dispatch({
-            type: 'section/delete',
-            payload: {
-              id: section.id,
-            },
-          });
-        }}
+        onClick={() => onDelete(section.id)}
       />
     </>
   );
