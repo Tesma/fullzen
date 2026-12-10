@@ -12,7 +12,11 @@ export default function Toast({ toast, onClose }: ToastProps) {
       className={`${style.toast} ${style[toast.type]}`}
       role={toast.type === 'error' ? 'alert' : 'status'}
     >
-      <span>{toast.message}</span>
+      {typeof toast.message === 'string' ? (
+        <span>{toast.message}</span>
+      ) : (
+        toast.message
+      )}
 
       <button onClick={() => onClose(toast.id)} aria-label="Close notification">
         &times;
