@@ -1,4 +1,4 @@
-import type { Id } from '../types';
+import type { Id, Section } from '../types';
 
 export type Action =
   // category
@@ -41,4 +41,5 @@ export type Action =
       type: 'section/update';
       payload: { id: Id; content: string; now: number };
     }
-  | { type: 'section/delete'; payload: { id: Id } };
+  | { type: 'section/delete'; payload: { id: Id } }
+  | { type: 'section/restore'; payload: { section: Section } };

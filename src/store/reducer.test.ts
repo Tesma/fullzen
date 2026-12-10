@@ -251,6 +251,38 @@ describe('reducer: category/delete', () => {
 
 //#endregion
 
+//#region Restore
+
+describe('section/restore', () => {
+  it('deletes and restore a section', () => {
+    // Arrange: set up the input
+    const deleteAction = {
+      type: 'section/delete',
+      payload: {
+        id: 's1',
+      },
+    } as const;
+
+    const toRestore = baseState.sections['s1'];
+    const restoreAction = {
+      type: 'section/restore',
+      payload: {
+        section: toRestore,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const resultDelete = reducer(baseState, deleteAction);
+    const resultRestore = reducer(resultDelete, restoreAction);
+
+    // Assert: check the outcome
+    expect(resultDelete.sections['s1']).toBeUndefined();
+    expect(resultRestore.sections['s1']).toEqual(baseState.sections['s1']);
+  });
+});
+
+//#endregion
+
 describe('immutability test', () => {
   it('does not mutate the original state', () => {
     const snapshot = structuredClone(baseState);
