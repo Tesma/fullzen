@@ -14,28 +14,64 @@ export function SectionList({ noteId }: { noteId: Id }) {
     .sort((a, b) => b.createdAt - a.createdAt);
 
   const dispatch = useDispatch();
-  const { addToast } = useToast();
+  const { addToast, removeToast } = useToast();
 
   return (
     <>
       <ButtonIcon
         icon={copyIcon}
         ariaLabel="copies all the note sections"
-        onClick={() => copyText(buildNoteText(noteSections))}
+        onClick={async () => {
+          const content = buildNoteText(noteSections).trim();
+          if (content.length < 1) {
+            addToast('A section cannot be empty', 'error');
+            return;
+          }
+
+          const copied = await copyText(content);
+          if (copied) {
+            addToast('Note copied!', 'success');
+            return;
+          }
+
+          addToast('Failed to copy note', 'error');
+        }}
       />
       <ul className={style.list}>
-        {noteSections.map((section) => (
+        {noteSections.map((section, index) => (
           <li key={section.id}>
             <SectionItem
               section={section}
-              onDelete={(id) => {
+              index={index}
+              onDelete={() => {
                 dispatch({
                   type: 'section/delete',
                   payload: {
-                    id: id,
+                    id: section.id,
                   },
                 });
-                addToast('Section deleted', 'warning');
+                const toastId = addToast(
+                  <>
+                    <span>
+                      Section deleted.{' '}
+                      <button
+                        onClick={() => {
+                          dispatch({
+                            type: 'section/restore',
+                            payload: {
+                              section,
+                            },
+                          });
+                          removeToast(toastId);
+                        }}
+                      >
+                        Click here to restore.
+                      </button>
+                    </span>
+                  </>,
+                  'warning',
+                  6000,
+                );
               }}
             />
           </li>

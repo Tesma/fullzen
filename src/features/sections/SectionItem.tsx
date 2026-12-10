@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Id, Section } from '../../types';
+import type { Section } from '../../types';
 import { formatter } from '../../lib/date';
 import style from './SectionItem.module.css';
 import { ButtonIcon } from '../../components/ButtonIcon/ButtonIcon';
@@ -15,14 +15,15 @@ import useToast from '../../components/toast/useToast';
 
 interface SectionProps {
   section: Section;
-  onDelete: (id: Id) => void;
+  onDelete: () => void;
+  index: number;
 }
 
-export function SectionItem({ section, onDelete }: SectionProps) {
+export function SectionItem({ section, onDelete, index }: SectionProps) {
   const [editing, setEditing] = useState(false);
   const [currentContent, setContent] = useState(section.content);
   const dispatch = useDispatch();
-  const { addToast, removeToast } = useToast();
+  const { addToast } = useToast();
 
   const baseButtons = (
     <>
@@ -30,10 +31,8 @@ export function SectionItem({ section, onDelete }: SectionProps) {
         icon={copyIcon}
         ariaLabel="Copy section content"
         onClick={async () => {
-          const waitToast = addToast('Copying text...', 'info');
           const copied = await copyText(section.content);
           if (copied) {
-            removeToast(waitToast);
             addToast('Section text copied!', 'success', 3000);
             return;
           }
@@ -53,7 +52,7 @@ export function SectionItem({ section, onDelete }: SectionProps) {
         icon={deleteIcon}
         ariaLabel="Delete section"
         isBad={true}
-        onClick={() => onDelete(section.id)}
+        onClick={onDelete}
       />
     </>
   );
@@ -64,17 +63,21 @@ export function SectionItem({ section, onDelete }: SectionProps) {
         icon={applyIcon}
         ariaLabel="Apply edit"
         onClick={() => {
-          setEditing(false);
           const content = currentContent.trim();
-          if (content.length < 1) return;
+          if (content.length < 1) {
+            addToast('A section cannot be empty', 'error');
+            return;
+          }
           dispatch({
             type: 'section/update',
             payload: {
               id: section.id,
-              content: currentContent,
+              content: content,
               now: Date.now(),
             },
           });
+
+          setEditing(false);
         }}
       />
       <ButtonIcon
@@ -90,23 +93,26 @@ export function SectionItem({ section, onDelete }: SectionProps) {
   );
 
   return (
-    <article aria-label="Section" className={style.box}>
+    <article aria-label={`Section ${index + 1}`} className={style.box}>
       {editing ? (
         <textarea
           value={currentContent}
           onChange={(e) => setContent(e.target.value)}
           aria-label="Edit section content"
           className={style.contentEdit}
-          autoFocus={true}
+          autoFocus
         />
       ) : (
         <p className={style.content}>{section.content}</p>
       )}
       <span className={style.buttons}>
         {editing ? editButtons : baseButtons}
-        <span aria-label="Section date" className={style.date}>
+        <time
+          dateTime={new Date(section.createdAt).toISOString()}
+          className={style.date}
+        >
           {formatter.format(section.createdAt)}
-        </span>
+        </time>
       </span>
     </article>
   );
