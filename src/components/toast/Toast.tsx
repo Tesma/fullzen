@@ -4,6 +4,7 @@ import style from './Toast.module.css';
 interface ToastProps {
   toast: ToastData;
   onClose: (id: number) => void;
+  time?: number;
 }
 
 export default function Toast({ toast, onClose }: ToastProps) {
@@ -21,6 +22,14 @@ export default function Toast({ toast, onClose }: ToastProps) {
       <button onClick={() => onClose(toast.id)} aria-label="Close notification">
         &times;
       </button>
+
+      <div className={style.progressContainer}>
+        <div
+          className={style.progress}
+          key={toast.id}
+          style={{ animationDuration: `${toast.time}ms` }}
+        />
+      </div>
     </div>
   );
 }

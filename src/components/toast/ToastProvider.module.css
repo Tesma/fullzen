@@ -1,6 +1,6 @@
 .toastContainer {
   position: fixed;
-  top: 100vh;
+  top: calc(100vh - var(--space-2));
   left: 50vw;
   transform: translateX(-50%) translateY(-100%);
   display: flex;
@@ -11,5 +11,4 @@
   justify-content: center;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }

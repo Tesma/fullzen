@@ -22,7 +22,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
   ): number {
     const id = Date.now() + Math.random();
 
-    setToasts((prev) => [...prev, { id, message, type }]);
+    setToasts((prev) => [...prev, { id, message, type, time }]);
 
     setTimeout(() => {
       removeToast(id);
