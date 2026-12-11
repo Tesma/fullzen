@@ -292,6 +292,7 @@ describe('section/restore', () => {
     // Act: run the code under test
     const result = reducer(baseState, action);
 
+    // Assert: check the outcome
     expect(result).toEqual(baseState);
   });
 
@@ -315,6 +316,7 @@ describe('section/restore', () => {
     // Act: run the code under test
     const result = reducer(baseState, action);
 
+    // Assert: check the outcome
     expect(result).toEqual(baseState);
   });
 });
