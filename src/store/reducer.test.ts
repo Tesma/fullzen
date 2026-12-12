@@ -1,46 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { reducer, initialData } from './reducer';
-import type { AppData } from '../types';
-
-const baseState: AppData = {
-  categories: {
-    c1: {
-      id: 'c1',
-      name: 'Work',
-      color: '#111111',
-      createdAt: 1,
-      updatedAt: 1,
-    },
-    c2: {
-      id: 'c2',
-      name: 'Home',
-      color: '#ffffff',
-      createdAt: 1,
-      updatedAt: 1,
-    },
-  },
-  notes: {
-    n1: {
-      id: 'n1',
-      categoryId: 'c1',
-      title: 'Plan',
-      thumbnailUrl: 'https://example.com/a.png',
-      createdAt: 1,
-      updatedAt: 1,
-    },
-    n2: {
-      id: 'n2',
-      categoryId: 'c2',
-      title: 'Groceries',
-      createdAt: 1,
-      updatedAt: 1,
-    },
-  },
-  sections: {
-    s1: { id: 's1', noteId: 'n1', content: 'A', createdAt: 1, updatedAt: 1 },
-    s2: { id: 's2', noteId: 'n2', content: 'B', createdAt: 1, updatedAt: 1 },
-  },
-};
+import { baseState } from '../test/fixtures';
 
 //#region Add
 
@@ -286,6 +246,78 @@ describe('reducer: category/delete', () => {
     expect(result.categories['c2']).toEqual(baseState.categories['c2']);
     expect(result.notes['n2']).toEqual(baseState.notes['n2']);
     expect(result.sections['s2']).toEqual(baseState.sections['s2']);
+  });
+});
+
+//#endregion
+
+//#region Restore
+
+describe('section/restore', () => {
+  it('deletes and restore a section', () => {
+    // Arrange: set up the input
+    const deleteAction = {
+      type: 'section/delete',
+      payload: {
+        id: 's1',
+      },
+    } as const;
+
+    const toRestore = baseState.sections['s1'];
+    const restoreAction = {
+      type: 'section/restore',
+      payload: {
+        section: toRestore,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const resultDelete = reducer(baseState, deleteAction);
+    const resultRestore = reducer(resultDelete, restoreAction);
+
+    // Assert: check the outcome
+    expect(resultDelete.sections['s1']).toBeUndefined();
+    expect(resultRestore.sections['s1']).toEqual(baseState.sections['s1']);
+  });
+
+  it('tries to restore an already existing section', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'section/restore',
+      payload: {
+        section: baseState.sections['s1'],
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toEqual(baseState);
+  });
+
+  it('tries to restore a section with a non existing noteId', () => {
+    // Arrange: set up the input
+    const section = {
+      id: 's4',
+      noteId: 'n3',
+      content: 'Test',
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    const action = {
+      type: 'section/restore',
+      payload: {
+        section,
+      },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toEqual(baseState);
   });
 });
 
