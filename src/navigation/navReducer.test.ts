@@ -121,7 +121,7 @@ describe('nav/openNote', () => {
 });
 
 describe('nav/closeNote', () => {
-  it('closes a note', () => {
+  it('closes a active note', () => {
     // Arrange: set up the input
     const action = {
       type: 'nav/closeNote',
@@ -134,5 +134,21 @@ describe('nav/closeNote', () => {
     // Assert: check the outcome
     expect(result.activeNoteIds['c2']).toEqual('n4');
     expect(result.openNoteIds['c2'].includes('n3')).toEqual(false);
+  });
+
+  describe('nav/showNoteList', () => {
+    it('opens a category (if closed) and returns it noteList (null)', () => {
+      const action = {
+        type: 'nav/showNoteList',
+        payload: { categoryId: 'c2' },
+      } as const;
+
+      // Act: run the code under test
+      const result = navReducer(baseState, action);
+
+      // Assert: check the outcome
+      expect(result.activeNoteIds['c2']).toEqual(null);
+      expect(result.openNoteIds['c2']).toEqual(baseState.openNoteIds['c2']);
+    });
   });
 });

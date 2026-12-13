@@ -62,6 +62,7 @@ export function navReducer(state: NavState, action: NavAction): NavState {
 
     case 'nav/closeCategory': {
       const { id } = action.payload;
+      const { [id]: _removed, ...rest } = state.openNoteIds;
 
       return {
         ...state,
@@ -72,6 +73,7 @@ export function navReducer(state: NavState, action: NavAction): NavState {
         activeCategoryIds: [...state.activeCategoryIds].filter(
           (categoryId) => categoryId !== id,
         ),
+        openNoteIds: rest,
       };
     }
 
@@ -111,6 +113,26 @@ export function navReducer(state: NavState, action: NavAction): NavState {
           [categoryId]: [...state.openNoteIds[categoryId]].filter(
             (noteId) => noteId !== id,
           ),
+        },
+      };
+    }
+
+    case 'nav/showNoteList': {
+      const { categoryId } = action.payload;
+      const openState = state.activeCategoryIds.includes(categoryId)
+        ? state
+        : navReducer(state, {
+            type: 'nav/openCategory',
+            payload: { id: categoryId },
+          });
+
+      if (!openState.activeCategoryIds.includes(categoryId)) return state;
+
+      return {
+        ...openState,
+        activeCategoryId: categoryId,
+        activeNoteIds: {
+          [categoryId]: null,
         },
       };
     }

@@ -6,16 +6,19 @@ import { NoteView } from './features/sections/NoteView';
 import { useNav } from './navigation/navHooks';
 
 export default function App() {
-  const { activeCategoryId, activeNoteId } = useNav();
+  const { activeCategoryId, activeNoteIds } = useNav();
 
   return (
     <main>
       {activeCategoryId === null ? (
         <Dashboard />
-      ) : activeNoteId === null ? (
+      ) : activeNoteIds[activeCategoryId] === null ? (
         <CategoryView categoryId={activeCategoryId} />
       ) : (
-        <NoteView noteId={activeNoteId} />
+        <NoteView
+          noteId={activeNoteIds[activeCategoryId]}
+          categoryId={activeCategoryId}
+        />
       )}
     </main>
   );

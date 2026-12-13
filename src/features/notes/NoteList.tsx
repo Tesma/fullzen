@@ -20,7 +20,7 @@ export function NoteList({ categoryId }: { categoryId: Id }) {
             onOpen={(id) => {
               navDispatch({
                 type: 'nav/openNote',
-                payload: { id },
+                payload: { categoryId, id },
               });
             }}
           />
