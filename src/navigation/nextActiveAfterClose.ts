@@ -8,5 +8,5 @@ export default function nextActiveAfterClose(
 
   if (currentIndex === -1 || tabs.length <= 1) return null;
 
-  return tabs[currentIndex + 1] ?? tabs[currentIndex - 1] ?? null;
+  return tabs[currentIndex - 1] ?? tabs[currentIndex + 1] ?? null;
 }

@@ -2,11 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { navReducer, initialNav, type NavState } from './navReducer';
 
 const baseState: NavState = {
-  ...initialNav,
   activeCategoryId: 'c1',
-  activeCategoryIds: ['c1', 'c2'],
-  activeNoteIds: { ['c1']: null, ['c2']: 'n3' },
-  openNoteIds: { ['c1']: [], ['c2']: ['n3', 'n4'] },
+  openCategoryIds: ['c1', 'c2'],
+  activeNoteIds: { c1: null, c2: 'n3' },
+  openNoteIds: { c1: [], c2: ['n3', 'n4'] },
 };
 
 describe('nav/openCategory', () => {
@@ -22,7 +21,7 @@ describe('nav/openCategory', () => {
 
     // Assert: check the outcome
     expect(result.activeCategoryId).toBe('c1');
-    expect(result.activeCategoryIds).toEqual(['c1']);
+    expect(result.openCategoryIds).toEqual(['c1']);
   });
 
   it('opens a category that already is on the list', () => {
@@ -37,7 +36,7 @@ describe('nav/openCategory', () => {
 
     // Assert: check the outcome
     expect(result.activeCategoryId).toBe('c1');
-    expect(result.activeCategoryIds).toEqual(baseState.activeCategoryIds);
+    expect(result.openCategoryIds).toEqual(baseState.openCategoryIds);
   });
 });
 
@@ -53,7 +52,7 @@ describe('nav/goHome', () => {
 
     // Assert: check the outcome
     expect(result.activeCategoryId).toBe(null);
-    expect(result.activeCategoryIds).toEqual(baseState.activeCategoryIds);
+    expect(result.openCategoryIds).toEqual(baseState.openCategoryIds);
   });
 });
 
@@ -70,7 +69,7 @@ describe('nav/closeCategory', () => {
 
     // Assert: check the outcome
     expect(result.activeCategoryId).toBe('c2');
-    expect(result.activeCategoryIds).toEqual(['c2']);
+    expect(result.openCategoryIds).toEqual(['c2']);
   });
 
   it('closes a category and opens the next from the left', () => {
@@ -85,10 +84,10 @@ describe('nav/closeCategory', () => {
 
     // Assert: check the outcome
     expect(result.activeCategoryId).toBe('c1');
-    expect(result.activeCategoryIds).toEqual(['c1']);
+    expect(result.openCategoryIds).toEqual(['c1']);
   });
 
-  it('closes a category that is not active', () => {
+  it('returns the same state when the category is not open', () => {
     // Arrange: set up the input
     const action = {
       type: 'nav/closeCategory',
@@ -99,7 +98,38 @@ describe('nav/closeCategory', () => {
     const result = navReducer(baseState, action);
 
     // Assert: check the outcome
-    expect(result).toEqual(baseState);
+    expect(result).toBe(baseState);
+  });
+
+  it('closes a open but inactive category', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'nav/closeCategory',
+      payload: { id: 'c2' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.activeCategoryId).toEqual('c1');
+    expect(result.openCategoryIds).not.toContain('c2');
+  });
+
+  it('closes a category and also forgets that categories note tabs', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'nav/closeCategory',
+      payload: { id: 'c2' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.openCategoryIds).toEqual(['c1']);
+    expect(result.activeNoteIds['c2']).toBeUndefined();
+    expect(result.openNoteIds['c2']).toBeUndefined();
   });
 });
 
@@ -116,12 +146,26 @@ describe('nav/openNote', () => {
 
     // Assert: check the outcome
     expect(result.activeNoteIds['c1']).toEqual('n1');
-    expect(result.openNoteIds['c1'].includes('n1')).toEqual(true);
+    expect(result.openNoteIds['c1']).toEqual(['n1']);
+  });
+
+  it('opens a note and its category', () => {
+    const action = {
+      type: 'nav/openNote',
+      payload: { id: 'n4', categoryId: 'c2' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.activeNoteIds['c2']).toEqual('n4');
+    expect(result.activeCategoryId).toEqual('c2');
   });
 });
 
 describe('nav/closeNote', () => {
-  it('closes a active note', () => {
+  it('closes an active note', () => {
     // Arrange: set up the input
     const action = {
       type: 'nav/closeNote',
@@ -133,22 +177,112 @@ describe('nav/closeNote', () => {
 
     // Assert: check the outcome
     expect(result.activeNoteIds['c2']).toEqual('n4');
-    expect(result.openNoteIds['c2'].includes('n3')).toEqual(false);
+    expect(result.openNoteIds['c2']).not.toContain('n3');
   });
 
-  describe('nav/showNoteList', () => {
-    it('opens a category (if closed) and returns it noteList (null)', () => {
-      const action = {
-        type: 'nav/showNoteList',
-        payload: { categoryId: 'c2' },
-      } as const;
+  it('closes an inactive note, keeping the active one', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'nav/closeNote',
+      payload: { categoryId: 'c2', id: 'n4' },
+    } as const;
 
-      // Act: run the code under test
-      const result = navReducer(baseState, action);
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
 
-      // Assert: check the outcome
-      expect(result.activeNoteIds['c2']).toEqual(null);
-      expect(result.openNoteIds['c2']).toEqual(baseState.openNoteIds['c2']);
+    // Assert: check the outcome
+    expect(result.activeNoteIds['c2']).toEqual('n3');
+    expect(result.openNoteIds['c2']).not.toContain('n4');
+  });
+
+  it('closes a non existing note', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'nav/closeNote',
+      payload: { categoryId: 'c2', id: 'n5' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toBe(baseState);
+  });
+
+  it('closes a note with a non existing category', () => {
+    // Arrange: set up the input
+    const action = {
+      type: 'nav/closeNote',
+      payload: { categoryId: 'c4', id: 'n8' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toBe(baseState);
+  });
+
+  it('close the last note, returning null', () => {
+    // Arrange: set up the input
+    const testState: NavState = {
+      ...baseState,
+      openNoteIds: {
+        c2: ['n3'],
+      },
+    };
+
+    const action = {
+      type: 'nav/closeNote',
+      payload: { categoryId: 'c2', id: 'n3' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(testState, action);
+
+    // Assert: check the outcome
+    expect(result.activeNoteIds['c2']).toEqual(null);
+  });
+});
+
+describe('nav/showNoteList', () => {
+  it('opens a category (if closed) and returns it noteList (null)', () => {
+    const action = {
+      type: 'nav/showNoteList',
+      payload: { categoryId: 'c3' },
+    } as const;
+
+    // Act: run the code under test
+    const result = navReducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result.activeCategoryId).toEqual('c3');
+    expect(result.activeNoteIds['c3']).toEqual(null);
+    expect(result.openNoteIds['c2']).toEqual(baseState.openNoteIds['c2']);
+    expect(result.openNoteIds['c1']).toEqual(baseState.openNoteIds['c1']);
+    expect(result.activeNoteIds['c1']).toEqual(null);
+    expect(result.activeNoteIds['c2']).toEqual('n3');
+    expect(result.openNoteIds['c3']).toEqual([]);
+  });
+});
+
+describe('immutability test', () => {
+  it('does not mutate the original state', () => {
+    const snapshot = structuredClone(baseState);
+
+    navReducer(baseState, { type: 'nav/closeCategory', payload: { id: 'c1' } });
+
+    expect(baseState).toEqual(snapshot);
+  });
+
+  it('openNote does not mutate the original state', () => {
+    const snapshot = structuredClone(baseState);
+
+    navReducer(baseState, {
+      type: 'nav/openNote',
+      payload: { categoryId: 'c1', id: 'n1' },
     });
+
+    expect(baseState).toEqual(snapshot);
   });
 });
