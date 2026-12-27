@@ -5,7 +5,13 @@ import { SectionList } from './SectionList';
 import style from './NoteView.module.css';
 import { useNavDispatch } from '../../navigation/navHooks';
 
-export function NoteView({ noteId }: { noteId: Id }) {
+export function NoteView({
+  noteId,
+  categoryId,
+}: {
+  noteId: Id;
+  categoryId: Id;
+}) {
   const { notes } = useData();
   const note = notes[noteId];
   const dispatch = useNavDispatch();
@@ -25,6 +31,7 @@ export function NoteView({ noteId }: { noteId: Id }) {
         onClick={() => {
           dispatch({
             type: 'nav/closeNote',
+            payload: { categoryId, id: noteId },
           });
         }}
       >

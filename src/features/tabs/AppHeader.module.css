@@ -1,0 +1,37 @@
+.header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 5000;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: var(--space-1);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.homeButton {
+  max-height: 4em;
+  margin-left: var(--space-1);
+  border: none;
+  background: none;
+  border-radius: 0px;
+  transition: all 0.2s;
+}
+
+.homeButton:hover {
+  background: rgba(0, 0, 0, 0.15) !important;
+  border-radius: var(--radius);
+}
+
+.homeButton:hover {
+  background: none;
+  scale: 1;
+}
+
+.tabs {
+  max-width: 95%;
+  border-left: 1px solid var(--color-border);
+  margin-left: var(--space-1);
+}

@@ -1,13 +1,13 @@
 :root {
-  --color-bg: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-muted: #656d76;
-  --color-border: #d8dee4;
-  --color-accent: #3a32cd;
-  --color-wrong: #cd3a32;
+  --color-bg: #0d1117;
+  --color-surface: #161b22;
+  --color-text: #e6edf3;
+  --color-muted: #212833;
+  --color-border: #303846;
+  --color-accent: #3b82f6;
+  --color-wrong: #f85149;
   --color-warn: #c5cd32;
-  --color-correct: #32cd88;
+  --color-correct: #3fb950;
 
   --radius: 16px;
   --space-1: 4px;
@@ -24,6 +24,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  color: var(--color-text);
 }
 
 body {
@@ -31,4 +32,9 @@ body {
   font-family: system-ui, sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) var(--color-surface);
 }
