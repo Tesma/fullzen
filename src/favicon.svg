@@ -2,10 +2,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 528.636 612.264">
   <defs>
     <style>
-      .cls-1{fill:none;stroke:#000000;stroke-width:100;stroke-linecap:round;stroke-miterlimit:10}
+      .cls-1{fill:none;stroke:#3B82F6;stroke-width:100;stroke-linecap:round;stroke-miterlimit:10}
     </style>
   </defs>
-  <title>Asset 1</title>
   <g id="Layer_1" data-name="Layer 1">
     <path d="M172.885 587.264 L172.885 105.41 C172.885 61.001 208.886 25 253.296 25 L468.281 25 L219.961 273.319 C202.589 290.691 214.893 320.395 239.461 320.395 L468.281 320.395 L172.885 320.395 L25 320.395" class="cls-1"/>
   </g>
