@@ -1,0 +1,13 @@
+.categoryView {
+  background: var(--color-surface);
+  margin: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.categoryView > h1 {
+  margin-top: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
