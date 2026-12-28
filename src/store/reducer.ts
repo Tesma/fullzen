@@ -82,6 +82,30 @@ export function reducer(state: AppData, action: Action): AppData {
       };
     }
 
+    case 'category/restore': {
+      const { id, data } = action.payload;
+
+      if (state.categories[id]) {
+        return state;
+      } //category already exists, ignore
+
+      return {
+        ...state,
+        categories: {
+          ...state.categories,
+          ...data.categories,
+        },
+        notes: {
+          ...state.notes,
+          ...data.notes,
+        },
+        sections: {
+          ...state.sections,
+          ...data.sections,
+        },
+      };
+    }
+
     // Notes
     case 'note/add': {
       const { id, categoryId, title, thumbnailUrl, now } = action.payload;
@@ -147,6 +171,27 @@ export function reducer(state: AppData, action: Action): AppData {
         ...state,
         notes: remainingNotes,
         sections: remainingSections,
+      };
+    }
+
+    case 'note/restore': {
+      const { id, data } = action.payload;
+      const note = data.notes[id];
+
+      if (!note || state.notes[id] || !state.categories[note.categoryId]) {
+        return state;
+      }
+
+      return {
+        ...state,
+        notes: {
+          ...state.notes,
+          ...data.notes,
+        },
+        sections: {
+          ...state.sections,
+          ...data.sections,
+        },
       };
     }
 

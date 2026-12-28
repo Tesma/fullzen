@@ -1,0 +1,52 @@
+.dialog {
+  color: var(--color-text);
+  background: var(--color-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  opacity: 1;
+  transition: all 0.2s;
+  max-width: 25dvw;
+  max-height: 90dvh;
+}
+
+.message {
+  margin-block-start: 0;
+  margin-block-end: 0;
+  font-weight: bold;
+  font-size: 2em;
+}
+
+.description {
+  overflow-wrap: break-word;
+  white-space: normal;
+  margin-block-start: 0;
+  margin-block-end: var(--space-4);
+}
+
+.buttons {
+  margin-top: var(--space-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.buttons button {
+  --bg: var(--color-surface);
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--color-border);
+  transition: all 0.2s;
+  font-size: large;
+  padding: var(--space-3);
+}
+
+.buttons button[data-type='bad'] {
+  --bg: var(--color-wrong);
+  font-weight: bold;
+  border-color: color-mix(in srgb, var(--bg) 90%, white);
+}
+
+.buttons button:hover {
+  cursor: pointer;
+  background: color-mix(in srgb, var(--bg) 90%, white);
+}

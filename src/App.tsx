@@ -18,9 +18,13 @@ export default function App() {
         {activeCategoryId === null ? (
           <Dashboard />
         ) : activeNoteId === null ? (
-          <CategoryView categoryId={activeCategoryId} />
+          <CategoryView key={activeCategoryId} categoryId={activeCategoryId} />
         ) : (
-          <NoteView noteId={activeNoteId} categoryId={activeCategoryId} />
+          <NoteView
+            key={activeNoteId}
+            noteId={activeNoteId}
+            categoryId={activeCategoryId}
+          />
         )}
       </main>
     </>

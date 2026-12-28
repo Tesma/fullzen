@@ -5,6 +5,7 @@
   border-radius: 12px;
   overflow: hidden; /* clips the image to the rounded corners */
   background: var(--color-border);
+  border: 1px solid var(--color-border);
 }
 
 .image {

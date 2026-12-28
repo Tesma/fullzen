@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { reducer, initialData } from './reducer';
 import { baseState } from '../test/fixtures';
+import { snapshotCategory, snapshotNote } from './snapshots';
+import type { AppData } from '../types';
 
 //#region Add
 
@@ -253,6 +255,70 @@ describe('reducer: category/delete', () => {
 
 //#region Restore
 
+describe('category/restore', () => {
+  it('deletes and restore a category', () => {
+    // Arrange: set up the input
+    const snapshot = snapshotCategory(baseState, 'c1') as AppData;
+    const action = {
+      type: 'category/delete',
+      payload: { id: 'c1' },
+    } as const;
+    const restoreAction = {
+      type: 'category/restore',
+      payload: { id: 'c1', data: snapshot },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+    const restoreResult = reducer(result, restoreAction);
+
+    // Assert: check the outcome
+    expect(result.categories['c1']).toBeUndefined();
+    expect(result.notes['n1']).toBeUndefined();
+    expect(result.sections['s1']).toBeUndefined();
+    expect(restoreResult).toEqual(baseState);
+  });
+
+  it('tries to restore an existing category', () => {
+    // Arrange: set up the input
+    const snapshot = snapshotCategory(baseState, 'c1')!;
+    const action = {
+      type: 'category/restore',
+      payload: { id: 'c1', data: snapshot },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+
+    // Assert: check the outcome
+    expect(result).toBe(baseState);
+  });
+});
+
+describe('note/restore', () => {
+  it('deletes and restore a note', () => {
+    // Arrange: set up the input
+    const snapshot = snapshotNote(baseState, 'n1')!;
+    const action = {
+      type: 'note/delete',
+      payload: { id: 'n1' },
+    } as const;
+    const restoreAction = {
+      type: 'note/restore',
+      payload: { id: 'n1', data: snapshot },
+    } as const;
+
+    // Act: run the code under test
+    const result = reducer(baseState, action);
+    const restoreResult = reducer(result, restoreAction);
+
+    // Assert: check the outcome
+    expect(result.notes['n1']).toBeUndefined();
+    expect(result.sections['s1']).toBeUndefined();
+    expect(restoreResult).toEqual(baseState);
+  });
+});
+
 describe('section/restore', () => {
   it('deletes and restore a section', () => {
     // Arrange: set up the input
@@ -317,7 +383,7 @@ describe('section/restore', () => {
     const result = reducer(baseState, action);
 
     // Assert: check the outcome
-    expect(result).toEqual(baseState);
+    expect(result).toBe(baseState);
   });
 });
 
