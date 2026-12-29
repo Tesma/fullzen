@@ -1,11 +1,12 @@
 import { ButtonIcon } from '../../components/ButtonIcon/ButtonIcon';
 import { useData, useDispatch } from '../../store/hooks';
-import type { Id } from '../../types';
+import type { Id, Section } from '../../types';
 import { SectionItem } from './SectionItem';
 import style from './SectionList.module.css';
 import copyIcon from '../../assets/icons/copy.svg?react';
 import { buildNoteText, copyText } from '../../lib/clipboard/clipboard';
 import useToast from '../../components/toast/useToast';
+import { useCallback } from 'react';
 
 export function SectionList({ noteId }: { noteId: Id }) {
   const { sections } = useData();
@@ -15,6 +16,40 @@ export function SectionList({ noteId }: { noteId: Id }) {
 
   const dispatch = useDispatch();
   const { addToast, removeToast } = useToast();
+
+  const handleDelete = useCallback(
+    (section: Section) => {
+      dispatch({
+        type: 'section/delete',
+        payload: {
+          id: section.id,
+        },
+      });
+      const toastId = addToast(
+        <>
+          <span>
+            Section deleted.{' '}
+            <button
+              onClick={() => {
+                dispatch({
+                  type: 'section/restore',
+                  payload: {
+                    section,
+                  },
+                });
+                removeToast(toastId);
+              }}
+            >
+              Click here to restore.
+            </button>
+          </span>
+        </>,
+        'warning',
+        6000,
+      );
+    },
+    [dispatch, addToast, removeToast],
+  );
 
   return (
     <>
@@ -38,42 +73,9 @@ export function SectionList({ noteId }: { noteId: Id }) {
         }}
       />
       <ul className={style.list}>
-        {noteSections.map((section, index) => (
+        {noteSections.map((section) => (
           <li key={section.id}>
-            <SectionItem
-              section={section}
-              index={index}
-              onDelete={() => {
-                dispatch({
-                  type: 'section/delete',
-                  payload: {
-                    id: section.id,
-                  },
-                });
-                const toastId = addToast(
-                  <>
-                    <span>
-                      Section deleted.{' '}
-                      <button
-                        onClick={() => {
-                          dispatch({
-                            type: 'section/restore',
-                            payload: {
-                              section,
-                            },
-                          });
-                          removeToast(toastId);
-                        }}
-                      >
-                        Click here to restore.
-                      </button>
-                    </span>
-                  </>,
-                  'warning',
-                  6000,
-                );
-              }}
-            />
+            <SectionItem section={section} onDelete={handleDelete} />
           </li>
         ))}
       </ul>
