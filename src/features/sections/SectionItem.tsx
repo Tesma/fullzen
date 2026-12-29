@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { Section } from '../../types';
 import { formatter } from '../../lib/date';
 import style from './SectionItem.module.css';
@@ -15,11 +15,13 @@ import useToast from '../../components/toast/useToast';
 
 interface SectionProps {
   section: Section;
-  onDelete: () => void;
-  index: number;
+  onDelete: (section: Section) => void;
 }
 
-export function SectionItem({ section, onDelete, index }: SectionProps) {
+export const SectionItem = memo(function SectionItem({
+  section,
+  onDelete,
+}: SectionProps) {
   const [editing, setEditing] = useState(false);
   const [currentContent, setContent] = useState(section.content);
   const dispatch = useDispatch();
@@ -52,7 +54,7 @@ export function SectionItem({ section, onDelete, index }: SectionProps) {
         icon={deleteIcon}
         ariaLabel="Delete section"
         isBad={true}
-        onClick={onDelete}
+        onClick={() => onDelete(section)}
       />
     </>
   );
@@ -93,7 +95,7 @@ export function SectionItem({ section, onDelete, index }: SectionProps) {
   );
 
   return (
-    <article aria-label={`Section ${index + 1}`} className={style.box}>
+    <article className={style.box}>
       {editing ? (
         <textarea
           value={currentContent}
@@ -116,4 +118,4 @@ export function SectionItem({ section, onDelete, index }: SectionProps) {
       </span>
     </article>
   );
-}
+});
